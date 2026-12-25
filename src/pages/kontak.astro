@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, EMAIL } from "../data/site";
+---
+<BaseLayout title="Kontak" description={`Kontak ${SITE}`}>
+  <article class="mx-auto max-w-xl space-y-4 px-4 py-10 text-sm leading-relaxed">
+    <h1 class="text-2xl font-bold">Kontak</h1>
+    <p>Ada saran atau menemukan masalah? Kirim email ke <a class="text-primary underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+  </article>
+</BaseLayout>

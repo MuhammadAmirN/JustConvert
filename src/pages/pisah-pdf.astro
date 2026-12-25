@@ -1,0 +1,26 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+---
+<ToolLayout slug="pisah-pdf" accept="application/pdf,.pdf" pickLabel="Pilih File PDF" actionLabel="Ambil Halaman"
+  intro="Ambil halaman tertentu saja dari dokumen PDF yang tebal."
+  steps={[["Pilih File", "Pilih satu file PDF."], ["Tulis Halaman", "Contoh: 1-3, 5."], ["Unduh", "Klik Ambil Halaman lalu simpan hasilnya."]]}
+  faq={[["Bagaimana menulis halamannya?", "Pisahkan dengan koma, pakai tanda hubung untuk rentang. Contoh: 1-3, 5."]]}>
+  <label slot="options" class="block text-sm font-semibold">Halaman yang diambil
+    <input id="range" type="text" placeholder="Contoh: 1-3, 5" class="field mt-1 font-normal" />
+  </label>
+</ToolLayout>
+
+<script>
+  import { setupTool, isPdf, pdfBlob } from "../scripts/utils/tool-ui";
+  import { formatSize, baseName } from "../scripts/utils/format";
+  import { splitPdf } from "../scripts/pdf/pisah";
+
+  setupTool({
+    isValid: isPdf,
+    invalidMessage: "Hanya file PDF yang bisa dipakai.",
+    async run([file]) {
+      const { bytes, count } = await splitPdf(file, document.querySelector<HTMLInputElement>("#range")!.value);
+      return { blob: pdfBlob(bytes), name: `${baseName(file.name)}-halaman.pdf`, summary: `${count} halaman, ${formatSize(bytes.length)}.` };
+    },
+  });
+</script>

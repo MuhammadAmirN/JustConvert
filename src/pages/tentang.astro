@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, EMAIL } from "../data/site";
+---
+<BaseLayout title="Tentang" description={`Tentang ${SITE}`}>
+  <article class="mx-auto max-w-xl space-y-4 px-4 py-10 text-sm leading-relaxed">
+    <h1 class="text-2xl font-bold">Tentang</h1>
+    <p>{SITE} adalah kumpulan alat file gratis untuk pelajar, pencari kerja, dan pekerja kantoran. Pengolahan file dilakukan di browser perangkatmu.</p>
+  </article>
+</BaseLayout>

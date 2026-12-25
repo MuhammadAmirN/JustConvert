@@ -1,0 +1,53 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+---
+<ToolLayout slug="pdf-ke-jpg" accept="application/pdf,.pdf" pickLabel="Pilih File PDF" actionLabel="Ubah ke Gambar"
+  intro="Ubah setiap halaman PDF menjadi gambar JPG atau PNG terpisah."
+  steps={[["Pilih File PDF", "Pilih satu file PDF."], ["Atur Hasil", "Pilih format dan kualitas gambar."], ["Unduh", "Satu halaman diunduh sebagai gambar, lebih dari satu sebagai ZIP."]]}
+  faq={[
+    ["Apa bedanya JPG dan PNG?", "JPG ukurannya lebih kecil. PNG lebih tajam untuk teks dan garis, tetapi filenya lebih besar."],
+    ["Kenapa hasilnya berupa ZIP?", "Kalau PDF lebih dari satu halaman, semua gambar dikumpulkan dalam satu file ZIP agar cukup sekali unduh."],
+    ["Apakah file saya diunggah?", "Tidak. File diproses di browsermu."],
+  ]}>
+  <div slot="options" class="grid gap-3 sm:grid-cols-2">
+    <label class="block text-sm font-semibold">Format
+      <select id="format" class="field mt-1 font-normal">
+        <option value="jpg">JPG</option>
+        <option value="png">PNG</option>
+      </select>
+    </label>
+    <label class="block text-sm font-semibold">Kualitas
+      <select id="scale" class="field mt-1 font-normal">
+        <option value="1.5">Standar</option>
+        <option value="2.5">Tinggi</option>
+      </select>
+    </label>
+  </div>
+</ToolLayout>
+
+<script>
+  import { setupTool, isPdf } from "../scripts/utils/tool-ui";
+  import { formatSize, baseName } from "../scripts/utils/format";
+  import { pdfToImages, toZip } from "../scripts/pdf/pdf-ke-gambar";
+
+  const value = (id: string) => document.querySelector<HTMLSelectElement>(id)!.value;
+
+  setupTool({
+    isValid: isPdf,
+    invalidMessage: "Hanya file PDF yang bisa dipakai.",
+    async run([file], progress) {
+      const format = value("#format") as "jpg" | "png";
+      const images = await pdfToImages(file, format, Number(value("#scale")), progress);
+      const list = Object.values(images);
+      const single = list.length === 1;
+      const blob = new Blob([(single ? list[0] : toZip(images)) as BlobPart], {
+        type: single ? (format === "png" ? "image/png" : "image/jpeg") : "application/zip",
+      });
+      return {
+        blob,
+        name: `${baseName(file.name)}.${single ? format : "zip"}`,
+        summary: `${list.length} gambar ${format.toUpperCase()}, ${formatSize(blob.size)}.`,
+      };
+    },
+  });
+</script>

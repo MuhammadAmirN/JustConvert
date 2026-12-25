@@ -1,0 +1,30 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+---
+<ToolLayout slug="jpg-ke-pdf" accept="image/jpeg,image/png,image/webp" multiple pickLabel="Pilih Foto" actionLabel="Buat PDF"
+  intro="Gabungkan beberapa foto dokumen atau tugas menjadi satu file PDF."
+  steps={[["Pilih Foto", "Bisa lebih dari satu. Urutkan dengan tombol panah."], ["Atur Halaman", "Pilih ukuran A4 atau sesuai foto."], ["Unduh", "Klik Buat PDF lalu simpan hasilnya."]]}
+  faq={[["Format apa saja yang didukung?", "JPG, PNG, dan WebP."], ["Apakah urutan halaman bisa diatur?", "Bisa, pakai tombol panah di daftar file."]]}>
+  <fieldset slot="options" class="grid grid-cols-2 gap-2">
+    <legend class="mb-2 text-sm font-semibold">Ukuran Halaman</legend>
+    <label class="opt"><input type="radio" name="size" value="a4" checked class="sr-only" />A4</label>
+    <label class="opt"><input type="radio" name="size" value="asli" class="sr-only" />Sesuai foto</label>
+  </fieldset>
+</ToolLayout>
+
+<script>
+  import { setupTool, isImage, pdfBlob } from "../scripts/utils/tool-ui";
+  import { formatSize } from "../scripts/utils/format";
+  import { imagesToPdf } from "../scripts/pdf/jpg-ke-pdf";
+
+  setupTool({
+    isValid: isImage,
+    invalidMessage: "Hanya foto JPG, PNG, atau WebP yang bisa dipakai.",
+    multiple: true,
+    async run(files, progress) {
+      const a4 = document.querySelector<HTMLInputElement>('[name="size"]:checked')!.value === "a4";
+      const bytes = await imagesToPdf(files, a4, progress);
+      return { blob: pdfBlob(bytes), name: "gambar.pdf", summary: `${files.length} halaman, ${formatSize(bytes.length)}.` };
+    },
+  });
+</script>

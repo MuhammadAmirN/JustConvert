@@ -1,0 +1,24 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+---
+<ToolLayout slug="gabung-pdf" accept="application/pdf,.pdf" multiple pickLabel="Pilih File PDF" actionLabel="Gabungkan PDF"
+  intro="Satukan beberapa file PDF menjadi satu dokumen utuh."
+  steps={[["Pilih File", "Pilih minimal dua file PDF."], ["Urutkan", "Atur urutan dengan tombol panah."], ["Unduh", "Klik Gabungkan PDF lalu simpan hasilnya."]]}
+  faq={[["Berapa file yang bisa digabung?", "Tidak dibatasi, tergantung memori perangkatmu."], ["Bisakah PDF yang dikunci digabung?", "Belum. Buka kata sandinya terlebih dahulu."]]} />
+
+<script>
+  import { setupTool, isPdf, pdfBlob } from "../scripts/utils/tool-ui";
+  import { formatSize } from "../scripts/utils/format";
+  import { mergePdf } from "../scripts/pdf/gabung";
+
+  setupTool({
+    isValid: isPdf,
+    invalidMessage: "Hanya file PDF yang bisa dipakai.",
+    multiple: true,
+    minFiles: 2,
+    async run(files, progress) {
+      const bytes = await mergePdf(files, progress);
+      return { blob: pdfBlob(bytes), name: "gabungan.pdf", summary: `${files.length} file digabung, ${formatSize(bytes.length)}.` };
+    },
+  });
+</script>

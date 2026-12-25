@@ -1,0 +1,57 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+const targets = [
+  ["200", "Di bawah 200 KB", "Untuk portal CPNS/kampus"],
+  ["500", "500 KB", "Seimbang untuk CV & tugas"],
+  ["1024", "1 MB", "Kualitas gambar tetap tinggi"],
+  ["custom", "Custom", "Atur batas sendiri"],
+];
+---
+<ToolLayout slug="kompres-pdf" accept="application/pdf,.pdf" pickLabel="Pilih File PDF" actionLabel="Kompres Sekarang"
+  intro="Perkecil ukuran file PDF agar lolos batas unggah lamaran kerja, beasiswa, atau portal kampus."
+  steps={[["Pilih File PDF", "Klik Pilih File PDF atau seret dokumen ke kotak."], ["Tentukan Target", "Pilih 200 KB, 500 KB, 1 MB, atau Custom."], ["Kompres & Unduh", "Klik Kompres Sekarang, lalu simpan hasilnya."]]}
+  faq={[
+    ["Apakah teks di PDF akan menjadi buram?", "Bisa. Kalau target tidak tercapai dengan cara biasa, halaman diubah menjadi gambar: teks tidak bisa diseleksi lagi, dan pada target kecil bisa terlihat kurang tajam. Periksa hasilnya sebelum diunggah."],
+    ["Apakah aman untuk ijazah, KTP, atau CV?", "File diproses di browsermu dan tidak dikirim ke server."],
+    ["Mengapa target kadang tidak tercapai?", "Dokumen dengan banyak halaman punya batas minimal ukuran. Coba target lebih besar atau pisahkan halamannya."],
+  ]}>
+  <fieldset slot="options">
+    <legend class="mb-2 text-sm font-semibold">Pilih Target Ukuran</legend>
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
+      {targets.map(([v, t, d], i) => (
+        <label class="opt"><input type="radio" name="target" value={v} checked={i === 0} class="sr-only" /><b class="block">{t}</b><span class="text-xs text-slate-500">{d}</span></label>
+      ))}
+    </div>
+    <label class="mt-2 block text-sm">Batas custom (KB)<input id="custom" type="number" min="20" value="300" class="field mt-1" /></label>
+  </fieldset>
+</ToolLayout>
+
+<style>
+  fieldset:not(:has(input[value="custom"]:checked)) label:has(#custom) { display: none; }
+</style>
+
+<script>
+  import { setupTool, isPdf, pdfBlob, UserError } from "../scripts/utils/tool-ui";
+  import { formatSize, baseName } from "../scripts/utils/format";
+  import { compressPdf } from "../scripts/pdf/kompres";
+
+  setupTool({
+    isValid: isPdf,
+    invalidMessage: "Hanya file PDF yang bisa dipakai.",
+    async run([file], progress) {
+      const choice = document.querySelector<HTMLInputElement>('[name="target"]:checked')!.value;
+      const kb = Number(choice === "custom" ? document.querySelector<HTMLInputElement>("#custom")!.value : choice);
+      if (!(kb >= 20)) throw new UserError("Batas custom minimal 20 KB.");
+      const result = await compressPdf(file, kb * 1024, progress);
+      if (!result) {
+        throw new UserError(`Target ${formatSize(kb * 1024)} tidak dapat dicapai. Pilih target lebih besar atau pisahkan halaman yang tidak diperlukan.`);
+      }
+      const note = { sudah: " File sudah di bawah target, jadi tidak diubah.", utuh: " Teks tetap bisa diseleksi.", gambar: " Halaman diubah menjadi gambar, cek dulu keterbacaannya." }[result.mode];
+      return {
+        blob: pdfBlob(result.bytes),
+        name: `${baseName(file.name)}-kompres.pdf`,
+        summary: `Ukuran awal ${formatSize(file.size)} → hasil ${formatSize(result.bytes.length)}.${note}`,
+      };
+    },
+  });
+</script>

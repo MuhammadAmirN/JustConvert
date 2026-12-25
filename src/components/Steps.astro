@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+const { title, intro, steps } = Astro.props as { title: string; intro: string; steps: [string, string][] };
+const icons = ["file", "shield", "download"];
+---
+<section class="border-y border-slate-200 bg-soft px-4 py-10">
+  <h2 class="text-center text-2xl font-bold">{title}</h2>
+  <p class="mt-1 mb-6 text-center text-sm text-slate-500">{intro}</p>
+  <ol class="mx-auto grid max-w-4xl gap-3 md:grid-cols-3">
+    {steps.map(([t, d], i) => (
+      <li class="card p-4">
+        <p class="flex items-center gap-2 text-sm font-semibold">
+          <span class="rounded-lg bg-blue-50 p-2 text-primary"><Icon name={icons[i]} /></span>{i + 1}. {t}
+        </p>
+        <p class="mt-2 text-xs text-slate-500">{d}</p>
+      </li>
+    ))}
+  </ol>
+</section>

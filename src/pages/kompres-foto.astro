@@ -1,0 +1,33 @@
+---
+import ToolLayout from "../layouts/ToolLayout.astro";
+---
+<ToolLayout slug="kompres-foto" accept="image/jpeg,image/png,image/webp" pickLabel="Pilih Foto" actionLabel="Kompres Sekarang"
+  intro="Kecilkan ukuran foto sampai di bawah target, misalnya 200 KB atau 500 KB."
+  steps={[["Pilih Foto", "Pilih foto JPG, PNG, atau WebP."], ["Tentukan Target", "Pilih batas ukuran."], ["Unduh", "Klik Kompres Sekarang lalu simpan hasilnya."]]}
+  faq={[["Apakah kualitas foto turun?", "Sedikit. Pada target sangat kecil, dimensi foto juga diperkecil."], ["Apa format hasilnya?", "JPG. Bagian transparan menjadi putih."]]}>
+  <label slot="options" class="block text-sm font-semibold">Target Ukuran
+    <select id="target" class="field mt-1 font-normal">
+      <option value="200">Di bawah 200 KB</option>
+      <option value="500">Di bawah 500 KB</option>
+      <option value="1024">Di bawah 1 MB</option>
+    </select>
+  </label>
+</ToolLayout>
+
+<script>
+  import { setupTool, isImage, UserError } from "../scripts/utils/tool-ui";
+  import { formatSize, baseName } from "../scripts/utils/format";
+  import { compressImage } from "../scripts/image/kompres";
+
+  setupTool({
+    isValid: isImage,
+    invalidMessage: "Hanya foto JPG, PNG, atau WebP yang bisa dipakai.",
+    async run([file]) {
+      const target = Number(document.querySelector<HTMLSelectElement>("#target")!.value) * 1024;
+      if (file.size <= target) throw new UserError(`Foto ini sudah ${formatSize(file.size)}, di bawah target.`);
+      const blob = await compressImage(file, target);
+      if (!blob) throw new UserError("Target tidak dapat dicapai. Pilih target yang lebih besar.");
+      return { blob, name: `${baseName(file.name)}-kompres.jpg`, summary: `Ukuran awal ${formatSize(file.size)} → hasil ${formatSize(blob.size)}.` };
+    },
+  });
+</script>

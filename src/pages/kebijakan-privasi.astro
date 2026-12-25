@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, EMAIL } from "../data/site";
+---
+<BaseLayout title="Kebijakan Privasi" description={`Kebijakan Privasi ${SITE}`}>
+  <article class="mx-auto max-w-xl space-y-4 px-4 py-10 text-sm leading-relaxed">
+    <h1 class="text-2xl font-bold">Kebijakan Privasi</h1>
+    <p>File yang kamu pilih diproses di browser perangkatmu dan tidak diunggah ke server {SITE}.</p>
+    <p>Penyedia hosting dapat mencatat data teknis seperti alamat IP dan jenis browser.</p>
+    <p>Jika iklan atau analitik dipasang, pihak ketiga seperti Google dapat memakai cookie untuk menampilkan iklan dan mengukur kunjungan. Kamu bisa mengatur atau menghapus cookie lewat pengaturan browser.</p>
+    <p>Pertanyaan seputar privasi: {EMAIL}</p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ToolCard from "../components/ToolCard.astro";
+import Steps from "../components/Steps.astro";
+import Faq from "../components/Faq.astro";
+import AdSlot from "../components/AdSlot.astro";
+import Icon from "../components/Icon.astro";
+import { categories, tools } from "../data/tools";
+import { SITE } from "../data/site";
+const popular = ["kompres-pdf", "jpg-ke-pdf", "kompres-foto", "gabung-pdf"].map((s) => tools.find((t) => t.slug === s)!);
+---
+<BaseLayout title="Alat File Gratis di Browser" description="Kompres PDF, JPG ke PDF, gabung PDF, dan kompres foto gratis. File diproses di perangkatmu.">
+  <section class="border-b border-slate-200 bg-soft px-4 py-10 text-center">
+    <p class="mx-auto inline-flex items-center gap-2 rounded-full border border-green-200 bg-green-50 px-4 py-1.5 text-xs font-semibold text-green-800">
+      <Icon name="shield" class="size-4" />100% Aman &amp; Privat, file tidak meninggalkan perangkatmu
+    </p>
+    <h1 class="mx-auto mt-4 max-w-md text-3xl font-bold md:text-4xl">Semua Alat File Gratis, Langsung di Browser</h1>
+    <p class="mx-auto mt-3 max-w-lg text-sm text-slate-600">Ubah, kompres, dan rapikan dokumen serta foto langsung dari HP atau laptopmu tanpa perlu daftar atau unggah file.</p>
+    <form id="cari" class="card mx-auto mt-6 flex max-w-md items-center gap-2 p-1.5 pl-4" role="search">
+      <Icon name="search" class="size-4 text-slate-400" />
+      <input id="q" type="search" aria-label="Cari alat" placeholder="Cari alat, misalnya: kompres PDF" class="min-w-0 flex-1 text-sm outline-none" />
+      <button class="btn">Cari</button>
+    </form>
+    <p class="mt-4 text-xs text-slate-500">Alat Populer:</p>
+    <div class="mt-2 flex flex-wrap justify-center gap-2">
+      {popular.map((t) => (
+        <a href={`/${t.slug}`} class="btn-ghost rounded-full !py-1.5 !text-xs"><Icon name={t.icon} class="size-3.5 text-primary" />{t.name}</a>
+      ))}
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-5xl px-4">
+    {Object.entries(categories).map(([id, c]) => (
+      <section id={id} data-category class="mt-8 scroll-mt-4">
+        <h2 class="mb-3 flex items-center gap-2 text-lg font-bold">
+          <span class:list={["rounded-md p-1", c.color]}><Icon name={c.icon} class="size-4" /></span>{c.label}
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {tools.filter((t) => t.category === id).map((t) => <ToolCard tool={t} />)}
+        </div>
+      </section>
+    ))}
+    <p id="kosong" hidden class="mt-8 text-center text-sm text-slate-500">Alat tidak ditemukan.</p>
+    <AdSlot />
+  </div>
+
+  <Steps title="Cara Kerja" intro="Tiga langkah tanpa akun dan tanpa mengunggah file ke server." steps={[
+    ["Pilih File", "Pilih dokumen atau gambar dari HP atau komputermu."],
+    ["Proses di Perangkatmu", "Browser memproses file secara lokal sehingga datamu tetap rahasia."],
+    ["Unduh", "Simpan hasilnya langsung ke perangkatmu."],
+  ]} />
+  <Faq intro={`Jawaban singkat seputar keamanan dan cara penggunaan ${SITE}.`} items={[
+    ["Apakah file saya benar-benar tidak diunggah ke server?", "Benar. Alat berjalan di browser perangkatmu, sehingga isi file tidak dikirim ke server."],
+    ["Apakah saya harus membuat akun?", "Tidak. Semua alat bisa langsung dipakai."],
+    ["Bisakah digunakan di HP Android atau iPhone?", "Bisa, lewat browser seperti Chrome atau Safari versi terbaru."],
+    ["Apakah ada batasan ukuran file?", "Tergantung memori perangkatmu. File sangat besar bisa gagal di HP."],
+  ]} />
+</BaseLayout>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>("#q")!;
+  const filter = () => {
+    const term = q.value.trim().toLowerCase();
+    let found = 0;
+    document.querySelectorAll<HTMLElement>("[data-category]").forEach((section) => {
+      let visible = 0;
+      section.querySelectorAll<HTMLElement>("[data-tool]").forEach((el) => {
+        el.hidden = !el.dataset.tool!.includes(term);
+        // class "flex" menimpa atribut hidden, jadi atur display juga
+        el.style.display = el.hidden ? "none" : "";
+        if (!el.hidden) visible++;
+      });
+      section.hidden = visible === 0;
+      found += visible;
+    });
+    document.querySelector<HTMLElement>("#kosong")!.hidden = found > 0;
+  };
+  q.addEventListener("input", filter);
+  document.querySelector("#cari")!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    filter();
+    document.querySelector("[data-category]:not([hidden])")?.scrollIntoView({ behavior: "smooth" });
+  });
+</script>

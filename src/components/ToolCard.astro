@@ -1,0 +1,16 @@
+---
+import Icon from "./Icon.astro";
+import { categories, type Tool } from "../data/tools";
+const { tool } = Astro.props as { tool: Tool };
+const Tag = tool.slug ? "a" : "div";
+---
+<Tag href={tool.slug ? `/${tool.slug}` : undefined} data-tool={tool.name.toLowerCase()}
+  class:list={["card flex gap-3 p-4", tool.slug ? "hover:border-primary hover:shadow-md" : "opacity-60"]}>
+  <span class:list={["h-fit rounded-lg p-2", categories[tool.category].color]}><Icon name={tool.icon} /></span>
+  <span>
+    <span class="block text-sm font-semibold">{tool.name}
+      {!tool.slug && <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium">Segera</span>}
+    </span>
+    <span class="mt-1 block text-xs leading-relaxed text-slate-500">{tool.desc}</span>
+  </span>
+</Tag>
